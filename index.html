@@ -102,6 +102,7 @@ select option{background:#1b2a3b;color:var(--text)}
 <button id="publicworks">❤️ 民心与突发事件</button>
 <button id="diplomacy">🤝 外交</button>
 <button id="auto">🏗 自动发展</button>
+<button id="intel">🕵 情报局</button>
 <button id="archive">🏛 世界档案馆</button>
 <button id="help">❔ 游戏说明</button>
 </div>
@@ -126,7 +127,7 @@ let ns=[],me=null,idx=0,turn=1,paused=false,speed=1,rank='power',events=[],attac
 let wars=[],warSeq=1,lastNpcWarTurn=-999,battleViewId=null,lastRebellionTurn={};
 const techs=[['火炮','科技',25,500,'炮兵伤害 +18%'],['战斗机','科技',40,900,'制空能力 +20%'],['坦克','科技',55,1400,'装甲部队攻击 +30%'],['轰炸机','科技',68,1900,'战略打击 +25%'],['雷达','科技',72,1600,'防御与侦察 +15%'],['核武器','科技',95,6000,'战略威慑；研发完成后解锁核打击']];
 const officerNames=['隆美尔','朱可夫','戴高乐','艾森豪威尔','山本五十六','蒙哥马利','巴顿','曼纳海姆'];
-function initMilitary(n){n.field=n.field||{tank:0,art:0,air:0};n.fn=n.fn||{tank:0,art:0,air:0};n.relations=n.relations||{};n.born=n.born||turn;n.techDone=n.techDone||[];n.officers=n.officers||[{name:officerNames[Math.abs(['fr','de','uk','pl','ru','it','us','jp'].indexOf(n.id))%officerNames.length],level:1,trait:'组织能力',xp:0}];n.units=n.units||{inf:Math.max(2,Math.round(n.army/1000)),art:0,tank:0,air:0};n.equipment=n.equipment||{tank:{t72:0,t90:0,leo2:0,abrams:0,k2:0},air:{mig29:0,su35:0,f16:0,rafale:0},art:{msta:0,pzh:0,himars:0}};n.capital=n.capital||n.cities[0];n.surrendered=!!n.surrendered;}
+function initMilitary(n){n.field=n.field||{tank:0,art:0,air:0};n.intel=n.intel??15;n.scout=n.scout||{};n.fn=n.fn||{tank:0,art:0,air:0};n.relations=n.relations||{};n.born=n.born||turn;n.techDone=n.techDone||[];n.officers=n.officers||[{name:officerNames[Math.abs(['fr','de','uk','pl','ru','it','us','jp'].indexOf(n.id))%officerNames.length],level:1,trait:'组织能力',xp:0}];n.units=n.units||{inf:Math.max(2,Math.round(n.army/1000)),art:0,tank:0,air:0};n.equipment=n.equipment||{tank:{t72:0,t90:0,leo2:0,abrams:0,k2:0},air:{mig29:0,su35:0,f16:0,rafale:0},art:{msta:0,pzh:0,himars:0}};n.capital=n.capital||n.cities[0];n.surrendered=!!n.surrendered;}
 function ownCity(from,to,c){recT(from,to,c);
  from.owned=from.owned.filter(x=>x!==c);
  to.owned.push(c);c.owner=to.id;
@@ -366,7 +367,7 @@ function activeWar(a,b){return wars.find(w=>w.status==='active'&&((w.aId===a.id&
 function bestOfficerIndex(n){initMilitary(n);let best=0;for(let i=1;i<n.officers.length;i++)if(n.officers[i].level>n.officers[best].level)best=i;return best}
 function createWar(a,b,city,opts={}){
  let w=activeWar(a,b);if(!w){w={id:warSeq++,aId:a.id,bId:b.id,status:'active',day:0,createdTurn:turn,fronts:[],log:[],isCivil:!!opts.isCivil};wars.unshift(w);addWarSide(a,b);warOpen(a,b,opts);event((opts.isCivil?'🏴 内战爆发：':'⚔️ 战争爆发：')+a.flag+' '+a.name+' 与 '+b.flag+' '+b.name+' 开战！')}
- if(city){let same=w.fronts.find(f=>f.active&&f.attackerId===a.id&&f.defenderId===b.id&&f.cityName===city.name);if(!same){w.fronts.push({id:w.id+'-'+(w.fronts.length+1),attackerId:a.id,defenderId:b.id,cityName:city.name,progress:0,active:true,tactic:opts.tactic||'balanced',attackerOfficerIndex:opts.officerIndex??bestOfficerIndex(a),defenderOfficerIndex:bestOfficerIndex(b),attackerLosses:0,defenderLosses:0,alloc:opts.alloc||autoAlloc(a),travel:opts.isCivil?0:travelTicks(a,city),eqA:{tank:0,art:0,air:0},eqD:{tank:0,art:0,air:0},cap:[],hp:[],snapA:snapArmy(a),snapD:snapArmy(b),log:['第'+turn+'回合：部队向'+city.name+'方向展开']});{const _t=w.fronts[w.fronts.length-1].travel;if(_t>0&&(a===me||b===me))event('🚶 '+a.name+'的部队向'+city.name+'行军，预计 '+_t+' 回合抵达。')}}}
+ if(city){let same=w.fronts.find(f=>f.active&&f.attackerId===a.id&&f.defenderId===b.id&&f.cityName===city.name);if(!same){w.fronts.push({id:w.id+'-'+(w.fronts.length+1),attackerId:a.id,defenderId:b.id,cityName:city.name,progress:0,active:true,tactic:opts.tactic||'balanced',attackerOfficerIndex:opts.officerIndex??bestOfficerIndex(a),defenderOfficerIndex:bestOfficerIndex(b),attackerLosses:0,defenderLosses:0,alloc:opts.alloc||autoAlloc(a),travel:opts.isCivil?0:travelTicks(a,city),eqA:{tank:0,art:0,air:0},eqD:{tank:0,art:0,air:0},cap:[],hp:[],snapA:snapArmy(a),snapD:snapArmy(b),log:['第'+turn+'回合：部队向'+city.name+'方向展开']});{const _t=w.fronts[w.fronts.length-1].travel;if(_t>0&&a===me)event('🚶 '+a.name+'的部队向'+city.name+'行军，预计 '+_t+' 回合抵达。');else if(_t>0&&b===me)warnIntel(a,city,_t,w)}}}
  renderWars();return w;
 }
 function combatPower(n,officerIndex,alloc){initMilitary(n);const A=alloc,U=A||n.units,shA=A?(A.sh!=null?A.sh:Math.min(1,(A.inf||0)/Math.max(1,n.units.inf||1))):1,sh=k=>A?Math.min(1,(A[k]||0)/Math.max(1,n.units[k]||1)):1;let o=n.officers[Math.max(0,Math.min(n.officers.length-1,officerIndex??bestOfficerIndex(n)))]||{level:1,trait:''};let p=Math.max(A?0:100,n.army*shA)+U.inf*120+U.art*180+U.tank*260+U.air*220;let F=n.field||{tank:0,art:0,air:0},td=i=>n.techDone.includes(i);p+=F.tank*sh('tank')*(1+(td(2)?.3:0))+F.art*sh('art')*(1+(td(0)?.18:0))+F.air*sh('air')*(1+(td(1)?.2:0));if(td(4))p*=1.03;p*=1+(o.level||1)*.08;p*=1+Math.max(0,n.stats?.[2]||0)*.002;p*=.7+Math.max(0,Math.min(100,n.morale??50))*.006;if((o.trait||'').includes('进攻'))p*=1.1;if((o.trait||'').includes('防御'))p*=1.1;if((o.trait||'').includes('后勤'))p*=1.06;if((o.trait||'').includes('装甲')&&Object.values(n.equipment.tank).some(v=>v>0))p*=1.1;return p}
@@ -602,7 +603,7 @@ function maybeStartNpcWar(){
   if(b===a||!b.alive||!b.owned.length||b.isRebel||b.atWar.includes(a.id)||isFriend(a,b))return;
   let s=isBorder(a,b)?2.4:dist(a,b)<2500?1:(dist(a,b)<5000?.25:.04);
   s*=Math.pow(Math.max(.15,Math.min(2.5,(a.power||calc(a))/Math.max(1,b.power||calc(b)))),.8);
-  if(a.grudge?.[b.id])s*=3;if((pairWars[a.id+'|'+b.id]||0)>0)s*=1.6;
+  if(a.grudge?.[b.id])s*=3;if((a.intel||15)+Math.random()*60>50)s*=Math.pow(1/Math.max(.4,homeAlloc(b).sh),.8);if((pairWars[a.id+'|'+b.id]||0)>0)s*=1.6;
   if(s>=.15){opts.push([a,b,s]);W+=s}}));
  lastNpcWarTurn=turn;if(!opts.length||Math.random()>Math.min(.3,W/600))return;
  let x=Math.random()*W,pick=opts[0];for(const o of opts){x-=o[2];if(x<=0){pick=o;break}}
@@ -610,6 +611,7 @@ function maybeStartNpcWar(){
 function v8Tick(){
  if(turn>1&&(turn-1)%50===0){event('📅 '+yearNow()+'年到来。');chron('新年','世界进入'+yearNow()+'年')}
  ns.forEach(n=>{if(!n.alive)return;
+  if(n.isNPC&&turn%20===0&&n.intel<60&&n.money>500){n.intel+=2;n.money-=100}
   if(n!==me&&n.morale<12&&n.owned.length>1&&Math.random()<.02){n.morale=45;chron('政权更迭',n.flag+' '+n.name+'发生政变，新政府上台');event('🔄 '+n.name+'政权更迭！');if(n.officers[0])n.officers[0].name=officerNames[Math.floor(Math.random()*officerNames.length)]}
   for(const k in n.relations)n.relations[k]*=.995});
  alliances=alliances.filter(t=>{if(t.until>=turn)return true;const a=ns.find(x=>x.id===t.a),b=ns.find(x=>x.id===t.b);if(a===me||b===me)event('📜 与'+(a===me?b:a).name+'的同盟到期。');return false});
@@ -656,12 +658,23 @@ document.addEventListener('click',e=>{
  else if(k==='gift'){const n=ns.find(x=>x.id===id);if(me.money<200)return event('资金不足');me.money-=200;n.relations[me.id]=rel(n,me)+15;$('dipres').textContent='已赠送金币，对方关系 +15（现为 '+Math.round(rel(n,me))+'）。';render()}
  else if(k==='propose'){const n=ns.find(x=>x.id===id),t={m:+$('tm').value,t:+$('tt').value,d:+$('td').value},r=npcDecide(n,t);if(r==='yes'){makeAlliance(n,t.m,t.t,t.d);$('dipres').textContent='✅ '+n.name+'接受了条款，同盟生效。'}else if(r==='no')$('dipres').textContent='❌ '+n.name+'拒绝了你的提议。'+(n.atWar.includes(me.id)?'':'可先赠送物资改善关系。');else{const m=Math.floor(t.m/2),tt=Math.floor(t.t/2);$('dipres').innerHTML='🔁 '+n.name+'提出还价：援助 '+m+' 金币 / '+tt+' 兵力。<button data-v8="accept" data-id="'+id+'" data-m="'+m+'" data-t="'+tt+'" data-d="'+t.d+'">接受还价</button>'}}
  else if(k==='accept'){makeAlliance(ns.find(x=>x.id===id),+b.dataset.m,+b.dataset.t,+b.dataset.d);$('dipres').textContent='✅ 还价已接受，同盟生效。'}
+ else if(k==='intelup'){const c=300+Math.round(me.intel*10);if(me.money<c)return event('资金不足');me.money-=c;me.intel=Math.min(95,me.intel+8);intelPanel();render()}
+ else if(k==='scout'){const n=ns.find(x=>x.id===id);if(me.money<200)return event('资金不足');me.money-=200;me.scout[id]=turn+20;if(Math.random()<.35-me.intel*.003){n.relations[me.id]=rel(n,me)-10;event('🕵 我方间谍在'+n.name+'被发现，关系恶化。')}intelPanel();render()}
  else if(k==='tgt'||k==='form'){const w=wars.find(x=>x.id===battleViewId),f=w&&w.fronts.find(x=>x.active);if(!f)return;if(k==='tgt'){f.cityName=$('v8tgt').value;f.progress=0;f.travel=2;f.waitingNextCity=false;f.log.unshift('第'+w.day+'天：指挥部下令改攻'+f.cityName+'。')}else{f.tactic=$('v8form').value;f.log.unshift('第'+w.day+'天：战术调整为'+TACS.find(t=>t[0]===f.tactic)[1]+'。')}renderBattleView()}
 });
-$('diplomacy').onclick=dipPanel;$('archive').onclick=()=>archivePanel();$('loadgame').onclick=loadGame;
+$('diplomacy').onclick=dipPanel;$('intel').onclick=intelPanel;$('archive').onclick=()=>archivePanel();$('loadgame').onclick=loadGame;
 
 function availUnits(n,k){return Math.max(0,(n.units[k]||0)-wars.filter(w=>w.status==='active').flatMap(w=>w.fronts).filter(f=>f.active&&f.attackerId===n.id&&f.alloc).reduce((t,f)=>t+(f.alloc[k]||0),0))}
 function readAlloc(){const A={};let sum=0;['inf','tank','art','air'].forEach(k=>{const el=$('al_'+k);A[k]=Math.max(0,Math.min(availUnits(me,k),Math.floor(+(el&&el.value)||0)));sum+=A[k]});if(!sum){event('⚠ 请至少派出一个作战营。装甲/火炮/航空需先在“军官与编制”中组建。');return null}A.sh=Math.min(1,A.inf/Math.max(1,me.units.inf||1));return A}
+
+/* 情报系统：预警、估算、侦察 */
+function warnIntel(a,city,t,w){const p=Math.max(.15,Math.min(.95,.15+me.intel*.008-(a.intel||15)*.002));const f=w.fronts[w.fronts.length-1];if(Math.random()<p){f.warned=true;event('🕵 情报预警：'+a.flag+a.name+'的部队正向'+city.name+'行军，预计 '+t+' 回合抵达！可在战场窗口调整战术，或撤回自己的出征部队加强留守。')}}
+function fz(n,v){if((me.scout[n.id]||0)>=turn)return v;let h=0;for(const c of n.id+Math.floor(turn/10))h=(h*31+c.charCodeAt(0))%1000;return v*(1+((h/500)-1)*(1-me.intel/100)*.5)}
+function intelPanel(){battleViewId=null;
+ const inc=wars.filter(w=>w.status==='active').flatMap(w=>w.fronts.filter(f=>f.active&&f.defenderId===me.id&&(f.warned||!(f.travel>0))).map(f=>({w,f}))),
+ cands=ns.filter(n=>n!==me&&n.alive&&n.owned.length&&!n.isRebel).map(n=>({n,sh:Math.min(1,fz(n,homeAlloc(n).sh)),k:wars.filter(w=>w.status==='active').flatMap(w=>w.fronts).filter(f=>f.active&&f.attackerId===n.id).length,near:n.atWar.includes(me.id)||isBorder(me,n)||dist(me,n)<3000})).filter(x=>x.near||x.n.power>(me.power||0)*.8).sort((a,b)=>a.sh-b.sh).slice(0,16),
+ c=300+Math.round(me.intel*10);
+ modal('🕵 情报局','<p class="small muted">情报网等级 <b>'+me.intel+'</b>/100：决定能否提前发现敌军行军（当前预警概率约 '+Math.round(Math.max(.15,Math.min(.95,.15+me.intel*.008))*100)+'%），以及敌国兵力估算的准确度。出征的部队不计入留守，留守率越低越容易被偷袭。</p><p><button class="primary" data-v8="intelup">扩充情报网（+8，'+c+' 金币）</button></p><h3 style="font-size:13px">🚨 针对我国的进攻</h3>'+(inc.map(x=>{const a=ns.find(n=>n.id===x.f.attackerId);return '<div class="stat" style="margin:4px 0"><span class="small">'+a.flag+a.name+' → '+x.f.cityName+' · '+(x.f.travel>0?'行军中，还需 '+x.f.travel+' 回合抵达':'已抵达前线')+'</span></div>'}).join('')||'<div class="small muted">暂未发现敌军行动（情报网较弱时可能漏报）</div>')+'<h3 style="font-size:13px;margin-top:10px">📋 周边与强国动向（按留守率从低到高）</h3><div style="max-height:40vh;overflow:auto">'+cands.map(x=>{const n=x.n,ex=(me.scout[n.id]||0)>=turn;return '<div class="stat" style="margin:4px 0"><span class="small">'+n.flag+' <b>'+n.name+'</b> · 估计兵力 '+Math.round(fz(n,n.army)).toLocaleString()+' · 留守 '+Math.round(x.sh*100)+'% · 出征战线 '+x.k+(x.sh<.6?' · <b style="color:var(--gold)">⚠ 守备空虚</b>':'')+(ex?' · 🔍精确':'')+' <button data-v8="scout" data-id="'+n.id+'">侦察 200</button></span></div>'}).join('')+'</div>')}
 
 preview();
 })();
