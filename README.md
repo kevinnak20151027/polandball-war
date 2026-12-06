@@ -1,5 +1,7 @@
 # 🌍 波兰球世界模拟器 · World at War
 
+[**V0.7更新日志**](https://github.com/kevinnak20151027/polandball-war/blob/main/Polandball_World_at_War_V0.7_CHANGELOG.md)
+
 > **V0.7**（内部版本 V12.9 · *Grand Strategy Update*）
 > 一个运行在浏览器里的波兰球风格世界战争模拟器：外交、后勤、装备、行军、情报与完整的世界历史记录。
 
