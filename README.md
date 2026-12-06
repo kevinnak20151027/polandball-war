@@ -81,16 +81,6 @@
 
 ---
 
-## 🚀 部署到 GitHub Pages
-
-1. 新建一个公开仓库，把 `polandball_world_at_war_v0_5.html` **重命名为 `index.html`** 并上传。
-2. 打开仓库 **Settings → Pages**，Source 选择 **Deploy from a branch**，分支选 `main`，目录选 `/ (root)`，保存。
-3. 等一两分钟，页面顶部会出现你的游戏网址。
-
-更新版本时，替换 `index.html` 再提交即可。
-
----
-
 ## 🧱 技术说明
 
 - 纯前端单文件：HTML + CSS + 原生 JavaScript，无构建步骤、无外部依赖（仅可选加载 Google Fonts）。
@@ -120,7 +110,3 @@
 ## 🙏 说明
 
 本项目由 AI 辅助制作与迭代（初版由 ChatGPT 制作，V0.5 更新由 Claude 协助完成）。游戏为娱乐性质的虚构模拟，不代表任何现实立场。
-
-## 📄 许可证
-
-请在此处补充你选择的许可证（例如 MIT）。
